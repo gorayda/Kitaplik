@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="tk"><head><meta charset="utf-8"><title>Okuw Plany</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2438d9"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#eceff7;--cd:#fff;--tx:#141b34;--mu:#667089;--ac:#2438d9;--so:#e3e7fb;--am:#f5b82e;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1226;--cd:#181c38;--tx:#e9ecfa;--mu:#98a0c4;--ac:#8c9bff;--so:#232852;--on:#0f1226}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:14px 14px 90px}
+h2{font-size:1.5rem;margin:6px 0 12px}h3{font-size:1rem;margin:18px 0 8px;color:var(--mu)}
+small{display:block;color:var(--mu);font-size:.8rem}.mu{color:var(--mu)}
+.card{background:var(--cd);border-radius:14px;padding:12px;margin:0 0 8px}
+.r{display:flex;align-items:center;gap:10px}.r>span{flex:1}.r2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.f{display:grid;gap:8px}
+.big{background:var(--ac);color:var(--on);padding:16px}.big small{color:inherit;opacity:.8}
+#nx{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.big>div:first-child{font-size:2.6rem;font-weight:700}
+.bar{height:8px;background:var(--so);border-radius:4px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--am)}
+.big .bar{background:rgba(255,255,255,.25)}
+input,select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--so);background:var(--bg);color:var(--tx);width:100%}
+input[type=checkbox]{width:22px;height:22px;flex:none}
+button,.fl{font:inherit;border:0;border-radius:10px;padding:8px 12px;background:var(--so);color:var(--tx);cursor:pointer}
+.pri{background:var(--ac);color:var(--on);padding:11px;text-align:center;display:block;font-weight:600}
+.dn{text-decoration:line-through;opacity:.55}
+summary{padding:8px 0;color:var(--mu)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));gap:6px}
+nav button{flex:1;background:none;padding:10px 2px;font-size:.85rem}nav .on{background:var(--so);color:var(--ac);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac)}
+</style></head><body>
+<main id="m"></main>
+<nav id="nv"></nav>
+<script>
+const T={gun:'Şu gün',indiki:'Indiki ders',dersYok:'Şu gün ders ýok.',gos:'Goş',adi:'Ady',otag:'Otag',hepde:'Hepdelik plan',umumy:'Umumy öňegidişlik',derGos:'Ders goş',jem:'Jemi mowzuk',dr:'Dersler',oy:'Öý işi',oyGos:'Öý işi goş',kit:'Kitaplar',kitGos:'+ Kitap goş',kitNot:'Kitaplar diňe şu telefonda saklanýar. Diňe ulanmaga rugsat berlen kitaplary goşuň.',ac:'Aç',g:'gün'};
+const G=['Ýekşenbe','Duşenbe','Sişenbe','Çarşenbe','Penşenbe','Anna','Şenbe'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={tab:'gun',pl:[],dr:[],oy:[]};
+try{const x=JSON.parse(localStorage.getItem('okuw'));if(x)S=Object.assign(S,x)}catch(e){}
+const sv=()=>{try{localStorage.setItem('okuw',JSON.stringify(S))}catch(e){}};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const pc=(a,b)=>b>0?Math.min(100,Math.round(a*100/b)):0;
+const bar=p=>'<div class="bar"><i style="width:'+p+'%"></i></div>';
+const db=()=>new Promise((ok,no)=>{try{const q=indexedDB.open('okuw',1);q.onupgradeneeded=()=>q.result.createObjectStore('k',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+const kAll=async()=>{try{const d=await db();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])})}catch(e){return[]}};
+const kPut=async o=>{try{const d=await db();await new Promise(ok=>{const q=d.transaction('k','readwrite').objectStore('k').put(o);q.onsuccess=ok;q.onerror=ok})}catch(e){}};
+const kDel=async i=>{try{const d=await db();await new Promise(ok=>{const q=d.transaction('k','readwrite').objectStore('k').delete(i);q.onsuccess=ok;q.onerror=ok})}catch(e){}};
+const row=(x,w)=>'<div class="card r"><b>'+esc(x.b)+'–'+esc(x.s)+'</b><span>'+esc(x.ad)+'<small>'+(w?G[x.g]+' · ':'')+esc(x.ot||'')+'</small></span><button data-a="plDel" data-i="'+x.id+'">✕</button></div>';
+function vGun(){const d=new Date().getDay(),L=S.pl.filter(x=>x.g==d).sort((a,b)=>a.b.localeCompare(b.b)),A=S.pl.slice().sort((a,b)=>((a.g+6)%7)-((b.g+6)%7)||a.b.localeCompare(b.b));
+return '<h2>'+T.gun+': '+G[d]+'</h2><div class="card big"><small>'+T.indiki+'</small><div id="nx">—</div></div>'
++(L.length?L.map(x=>row(x)).join(''):'<p class="mu">'+T.dersYok+'</p>')
++'<h3>'+T.gos+'</h3><div class="card f"><select id="pg">'+G.map((n,i)=>'<option value="'+i+'"'+(i==d?' selected':'')+'>'+n+'</option>').join('')+'</select><input id="pb" type="time" value="08:30"><input id="ps" type="time" value="09:50"><input id="pa" placeholder="'+T.adi+'"><input id="po" placeholder="'+T.otag+'"><button class="pri" data-a="plAdd">'+T.gos+'</button></div>'
++'<details><summary>'+T.hepde+' ('+A.length+')</summary>'+A.map(x=>row(x,1)).join('')+'</details>'}
+function vDr(){const a=S.dr.reduce((s,x)=>s+x.e,0),b=S.dr.reduce((s,x)=>s+x.j,0),p=pc(a,b);
+return '<h2>'+T.umumy+'</h2><div class="card big"><div>'+p+'%</div>'+bar(p)+'<small>'+a+' / '+b+'</small></div>'
++S.dr.map(x=>{const q=pc(x.e,x.j);return '<div class="card"><div class="r2"><b>'+esc(x.ad)+'</b><span>'+q+'%</span></div>'+bar(q)+'<div class="r2"><small>'+x.e+' / '+x.j+'</small><span><button data-a="dm" data-i="'+x.id+'">−</button> <button data-a="dp" data-i="'+x.id+'">+</button> <button data-a="dd" data-i="'+x.id+'">✕</button></span></div></div>'}).join('')
++'<h3>'+T.derGos+'</h3><div class="card f"><input id="da" placeholder="'+T.adi+'"><input id="dj" type="number" min="1" placeholder="'+T.jem+'"><button class="pri" data-a="drAdd">'+T.gos+'</button></div>'}
+function vOy(){return '<h2>'+T.oy+'</h2>'+S.oy.map(x=>'<div class="card r"><input type="checkbox" data-a="ot" data-i="'+x.id+'"'+(x.k?' checked':'')+'><span class="'+(x.k?'dn':'')+'">'+esc(x.ad)+'<small>'+esc(x.s||'')+'</small></span><button data-a="od" data-i="'+x.id+'">✕</button></div>').join('')
++'<div class="card f"><input id="oa" placeholder="'+T.adi+'"><input id="os" type="date"><button class="pri" data-a="oAdd">'+T.oyGos+'</button></div>'}
+async function vKit(){const L=await kAll();return '<h2>'+T.kit+'</h2><p class="mu">'+T.kitNot+'</p>'+L.map(x=>'<div class="card r"><span>'+esc(x.ad)+'<small>'+(x.blob.size/1048576).toFixed(1)+' MB</small></span><button data-a="ka" data-i="'+x.id+'">'+T.ac+'</button><button data-a="kd" data-i="'+x.id+'">✕</button></div>').join('')
++'<label class="pri fl">'+T.kitGos+'<input id="kf" type="file" multiple hidden></label>'}
+function tick(){const el=$('#nx');if(!el)return;const n=new Date(),dn=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;let be=null,bt=1e9;
+for(const x of S.pl){const p=x.b.split(':').map(Number);let dd=((x.g-n.getDay()+7)%7)*1440+p[0]*60+p[1]-dn;if(dd<0)dd+=10080;if(dd<bt){bt=dd;be=x}}
+if(!be){el.textContent='—';return}
+const s=Math.floor(bt*60),d=Math.floor(s/86400),z=v=>String(v).padStart(2,'0');
+el.innerHTML=esc(be.ad)+'<br>'+(d?d+' '+T.g+' ':'')+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60)}
+async function R(){const t=S.tab;$('#m').innerHTML=t=='gun'?vGun():t=='dr'?vDr():t=='oy'?vOy():await vKit();
+$('#nv').innerHTML=[['gun',T.gun],['dr',T.dr],['oy',T.oy],['kit',T.kit]].map(x=>'<button data-t="'+x[0]+'"'+(x[0]==t?' class="on"':'')+'>'+x[1]+'</button>').join('');tick()}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;sv();R();return}
+const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i;
+if(a=='plAdd'){const ad=$('#pa').value.trim();if(!ad)return;S.pl.push({id:id(),g:+$('#pg').value,b:$('#pb').value||'00:00',s:$('#ps').value||'00:00',ad,ot:$('#po').value.trim()})}
+else if(a=='plDel')S.pl=S.pl.filter(x=>x.id!==i);
+else if(a=='drAdd'){const ad=$('#da').value.trim(),j=+$('#dj').value;if(!ad||j<1)return;S.dr.push({id:id(),ad,j,e:0})}
+else if(a=='dp'||a=='dm'){const x=S.dr.find(y=>y.id===i);x.e=Math.max(0,Math.min(x.j,x.e+(a=='dp'?1:-1)))}
+else if(a=='dd')S.dr=S.dr.filter(x=>x.id!==i);
+else if(a=='oAdd'){const ad=$('#oa').value.trim();if(!ad)return;S.oy.push({id:id(),ad,s:$('#os').value,k:false})}
+else if(a=='ot'){const x=S.oy.find(y=>y.id===i);x.k=!x.k}
+else if(a=='od')S.oy=S.oy.filter(x=>x.id!==i);
+else if(a=='ka'){const x=(await kAll()).find(y=>y.id===i);if(x)window.open(URL.createObjectURL(x.blob),'_blank');return}
+else if(a=='kd')await kDel(i);
+else return;
+sv();R()});
+document.addEventListener('change',async e=>{if(e.target.id!=='kf')return;for(const f of e.target.files)await kPut({id:id(),ad:f.name,blob:f});R()});
+setInterval(tick,1000);R();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script></body></html>

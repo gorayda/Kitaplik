@@ -2,7 +2,7 @@ var C = 'kitaplik-v56';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (a) {
-    return Promise.all(a.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(a.filter(function (k) { return k.indexOf('kitaplik-') === 0 && k !== C; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
